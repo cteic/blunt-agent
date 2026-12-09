@@ -1,7 +1,7 @@
-const BLUNT_HEADING = "## Blunt";
-const BULLETS_HEADING = "## Bullets";
-const SKELETON_HEADING = "## Skeleton";
-const EM_DASH = "\u2014";
+const BLUNT_HEADING = '## Blunt';
+const BULLETS_HEADING = '## Bullets';
+const SKELETON_HEADING = '## Skeleton';
+const EM_DASH = '\u2014';
 
 interface BluntChecks {
   shape: boolean;
@@ -41,35 +41,27 @@ function extractSections(output: string): Sections | undefined {
   const bulletsStart = output.indexOf(BULLETS_HEADING);
   const skeletonStart = output.indexOf(SKELETON_HEADING);
 
-  if (
-    bluntStart < 0 ||
-    bulletsStart <= bluntStart ||
-    skeletonStart <= bulletsStart
-  ) {
+  if (bluntStart < 0 || bulletsStart <= bluntStart || skeletonStart <= bulletsStart) {
     return undefined;
   }
 
   return {
     blunt: output.slice(bluntStart + BLUNT_HEADING.length, bulletsStart).trim(),
-    bullets: output
-      .slice(bulletsStart + BULLETS_HEADING.length, skeletonStart)
-      .trim(),
+    bullets: output.slice(bulletsStart + BULLETS_HEADING.length, skeletonStart).trim(),
     skeleton: output.slice(skeletonStart + SKELETON_HEADING.length).trim(),
   };
 }
 
 function getProtectedFacts(input: string): string[] {
   const protectedLines = input
-    .split("\n")
-    .filter((line) => line.trimStart().startsWith("[keep]"))
-    .map((line) => line.replace(/^\s*\[keep\]\s*/u, ""));
+    .split('\n')
+    .filter((line) => line.trimStart().startsWith('[keep]'))
+    .map((line) => line.replace(/^\s*\[keep\]\s*/u, ''));
 
   const facts = new Set<string>();
 
   for (const line of protectedLines) {
-    const matches = line.match(
-      /https?:\/\/[^\s)]+|(?<![\p{L}\p{N}])\d[\d.,]*(?:%|[\p{L}]+)?/gu,
-    );
+    const matches = line.match(/https?:\/\/[^\s)]+|(?<![\p{L}\p{N}])\d[\d.,]*(?:%|[\p{L}]+)?/gu);
 
     if (matches === null) {
       continue;
@@ -84,8 +76,7 @@ function getProtectedFacts(input: string): string[] {
 }
 
 function countAskLines(skeleton: string): number {
-  return skeleton.split("\n").filter((line) => /^Ask:\s+\S/u.test(line.trim()))
-    .length;
+  return skeleton.split('\n').filter((line) => /^Ask:\s+\S/u.test(line.trim())).length;
 }
 
 function calculateReduction(inputWords: number, bluntWords: number): number {
@@ -106,8 +97,7 @@ function evaluateBluntOutput(input: string, output: string): BluntEvaluation {
 
   const checks: BluntChecks = {
     shape: sections !== undefined,
-    compression:
-      sections !== undefined && inputWords > 0 && reductionPercent >= 80,
+    compression: sections !== undefined && inputWords > 0 && reductionPercent >= 80,
     emDashFree: !output.includes(EM_DASH),
     singleAsk: sections !== undefined && countAskLines(sections.skeleton) === 1,
     protectedFacts: missingFacts.length === 0,
